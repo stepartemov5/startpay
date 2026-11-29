@@ -43,13 +43,6 @@
     margin: 0;
     padding: 0;
     box-sizing: border-box;
-    -webkit-tap-highlight-color: transparent;
-}
-
-a,
-button,
-summary {
-    touch-action: manipulation;
 }
 
 html {
@@ -1277,7 +1270,7 @@ footer {
     border-radius: 14px;
     background: var(--input-bg);
     color: var(--muted);
-    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
     font-size: 13px;
     line-height: 1.6;
     word-break: break-all;
@@ -1317,7 +1310,7 @@ footer {
     transition: transform .3s var(--ease);
 }
 
-.faq details.is-open summary i {
+.faq details[open] summary i {
     transform: rotate(180deg);
 }
 
@@ -1326,6 +1319,18 @@ footer {
     color: var(--muted);
     font-size: 14px;
     line-height: 1.6;
+    animation: faq-in .4s var(--ease) both;
+}
+
+@keyframes faq-in {
+    from {
+        opacity: 0;
+        transform: translateY(-6px);
+    }
+    to {
+        opacity: 1;
+        transform: none;
+    }
 }
 
 @media (max-width: 800px) {
@@ -1372,31 +1377,4 @@ footer {
     color: var(--muted);
     font-size: 12px;
     line-height: 1.4;
-}
-
-h1,
-h2,
-h3,
-.feature,
-.step,
-.demo-label,
-.demo-card,
-.demo-note,
-.faq summary,
-.notification,
-.pin-hint,
-.empty,
-.card,
-.link,
-.lock-box .sub {
-    -webkit-user-select: none;
-    user-select: none;
-}
-
-input,
-textarea,
-.demo-cipher,
-.faq p {
-    -webkit-user-select: text;
-    user-select: text;
 }
