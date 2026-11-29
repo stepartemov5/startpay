@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' https://fonts.googleapis.com https://cdn.boxicons.com; font-src https://fonts.gstatic.com https://cdn.boxicons.com; img-src 'self' data:; base-uri 'none'; form-action 'none'">
+<title>pay: хранилище карт</title>
+<script src="theme.js"></script>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@200;400;500;800&display=swap" rel="stylesheet">
+<link href="https://cdn.boxicons.com/3.0.8/fonts/basic/boxicons.min.css" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+<link rel="manifest" href="./manifest.json">
+</head>
+<body>
+
+<nav>
+    <a href="index.html" class="logo">pay</a>
+    <div class="nav-right">
+        <a href="index.html" class="nav-link active"><span data-text="главная">главная</span></a>
+        <a href="wallet.html" class="nav-link"><span data-text="кошелёк">кошелёк</span></a>
+        <button class="theme-toggle" id="theme-toggle" type="button" aria-label="включить тёмную тему"><i class="bx bx-moon"></i></button>
+    </div>
+</nav>
+
+<section class="hero">
+    <div class="hero-copy">
+        <h1>карты под замком</h1>
+        <p class="sub">pay шифрует номера карт паролем и хранит их только в этом браузере. без оплаты, без аккаунта, без сервера.</p>
+        <a href="wallet.html" class="btn"><i class="bx bx-lock-open"></i>открыть кошелёк</a>
+    </div>
+    <div class="stack" aria-hidden="true">
+        <div class="preview s1"><span>личная</span><div class="num">•••• •••• •••• 4821</div><div class="foot"><span>USD</span><span>05/28</span></div></div>
+        <div class="preview s2"><span>путешествия</span><div class="num">•••• •••• •••• 7303</div><div class="foot"><span>EUR</span><span>09/29</span></div></div>
+        <div class="preview s3"><span>онлайн</span><div class="num">•••• •••• •••• 1156</div><div class="foot"><span>USD</span><span>12/27</span></div></div>
+    </div>
+</section>
+
+<section class="features">
+    <div class="feature">
+        <i class="bx bx-lock"></i>
+        <h3>шифрование</h3>
+        <p>AES-256: пароль превращается в ключ, карты лежат только в зашифрованном виде.</p>
+    </div>
+    <div class="feature">
+        <i class="bx bx-shield"></i>
+        <h3>всё на устройстве</h3>
+        <p>данные не отправляются на сервер и не покидают этот браузер.</p>
+    </div>
+    <div class="feature">
+        <i class="bx bx-timer"></i>
+        <h3>автоблокировка</h3>
+        <p>через 5 минут без действий хранилище закрывается само. CVV не хранится.</p>
+    </div>
+    <div class="feature">
+        <i class="bx bx-palette"></i>
+        <h3>12 градиентов</h3>
+        <p>12 градиентов и название для каждой карты, чтобы быстро находить нужную.</p>
+    </div>
+</section>
+
+<footer>
+    <div class="foot-in">
+        <span>© 2026 pay</span>
+        <span>данные не покидают это устройство</span>
+    </div>
+</footer>
+
+<script src="home.js"></script>
+</body>
+</html>

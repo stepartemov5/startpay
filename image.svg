@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512" role="img" aria-label="pay">
+  <defs>
+    <style>
+      @import url('https://fonts.googleapis.com/css2?family=Manrope:wght@800&amp;display=swap');
+      .wordmark {
+        font-family: 'Manrope', sans-serif;
+        font-size: 204px;
+        font-weight: 800;
+        fill: #1d2024;
+      }
+    </style>
+  </defs>
+  <rect width="512" height="512" rx="116" fill="#f7f8fa"/>
+  <text class="wordmark" x="256" y="258" text-anchor="middle" dominant-baseline="central">pay</text>
+</svg>

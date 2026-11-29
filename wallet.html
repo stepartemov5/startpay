@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' https://fonts.googleapis.com https://cdn.boxicons.com; font-src https://fonts.gstatic.com https://cdn.boxicons.com; img-src 'self' data:; base-uri 'none'; form-action 'none'">
+<title>pay: кошелёк</title>
+<script src="theme.js"></script>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@200;400;500;800&display=swap" rel="stylesheet">
+<link href="https://cdn.boxicons.com/3.0.8/fonts/basic/boxicons.min.css" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+<link rel="manifest" href="./manifest.json">
+</head>
+<body>
+
+<nav>
+    <a href="index.html" class="logo">pay</a>
+    <div class="nav-right">
+        <a href="index.html" class="nav-link"><span data-text="главная">главная</span></a>
+        <a href="wallet.html" class="nav-link active"><span data-text="кошелёк">кошелёк</span></a>
+        <button class="theme-toggle" id="theme-toggle" type="button" aria-label="включить тёмную тему"><i class="bx bx-moon"></i></button>
+        <button class="btn-ghost hidden" id="lock-btn"><i class="bx bx-lock"></i>заблокировать</button>
+    </div>
+</nav>
+
+<section class="lock" id="lock">
+    <div class="lock-box">
+        <h1 id="lock-title">создание PIN-кода</h1>
+        <p class="sub" id="lock-sub"></p>
+        <div class="field">
+            <label for="pw" id="pw-label">PIN-код</label>
+            <div class="password-wrap">
+                <input type="password" id="pw" inputmode="numeric" pattern="[0-9]*" maxlength="6" autocomplete="off">
+                <button class="password-toggle" type="button" data-password-toggle="pw" aria-label="показать пароль"><i class="bx bx-eye"></i></button>
+            </div>
+            <div class="field-error"></div>
+        </div>
+        <div class="field" id="pw2-field">
+            <label for="pw2">повтор PIN-кода</label>
+            <div class="password-wrap">
+                <input type="password" id="pw2" inputmode="numeric" pattern="[0-9]*" maxlength="6" autocomplete="off">
+                <button class="password-toggle" type="button" data-password-toggle="pw2" aria-label="показать пароль"><i class="bx bx-eye"></i></button>
+            </div>
+            <div class="field-error"></div>
+        </div>
+        <button class="btn" id="lock-submit"><i class="bx bx-lock-open"></i><span id="lock-label">продолжить</span></button>
+        <br>
+        <button class="link hidden" id="wipe">забыли PIN-код?</button>
+    </div>
+</section>
+
+<main id="vault" class="hidden">
+    <div class="head">
+        <div>
+            <h1>карты</h1>
+            <p class="sub">всё хранится только в этом браузере и зашифровано</p>
+        </div>
+        <div class="head-actions">
+            <button class="btn-ghost" id="change-pin-btn" type="button"><i class="bx bx-lock"></i>изменить PIN</button>
+            <button class="btn" id="add-btn"><i class="bx bx-plus"></i>добавить</button>
+        </div>
+    </div>
+    <div class="grid" id="cards"></div>
+</main>
+
+<div class="overlay" id="overlay"></div>
+
+<aside class="panel" id="panel">
+    <h2>новая карта</h2>
+    <div class="field">
+        <label for="f-alias">название</label>
+        <input type="text" id="f-alias" maxlength="20" placeholder="напр. личная" autocomplete="off">
+    </div>
+    <div class="field">
+        <label for="f-number">номер карты</label>
+        <input type="text" id="f-number" inputmode="numeric" maxlength="23" placeholder="0000 0000 0000 0000" autocomplete="off">
+        <div class="field-error"></div>
+    </div>
+    <div class="row">
+        <div class="field">
+            <label for="f-exp">срок (мм/гг)</label>
+            <input type="text" id="f-exp" inputmode="numeric" maxlength="5" placeholder="05/28" autocomplete="off">
+            <div class="field-error"></div>
+        </div>
+        <div class="field">
+            <label for="f-cur-trigger">валюта</label>
+            <div class="custom-select" id="currency-select">
+                <button class="select-trigger" id="f-cur-trigger" type="button" aria-haspopup="listbox" aria-expanded="false">
+                    <span id="f-cur-label">USD</span>
+                    <i class="bx bx-chevron-down"></i>
+                </button>
+                <div class="select-menu" id="f-cur-menu" role="listbox" hidden>
+                    <button class="select-option" type="button" role="option" data-value="USD" aria-selected="true">USD <i class="bx bx-check"></i></button>
+                    <button class="select-option" type="button" role="option" data-value="EUR" aria-selected="false">EUR <i class="bx bx-check"></i></button>
+                    <button class="select-option" type="button" role="option" data-value="CNY" aria-selected="false">CNY <i class="bx bx-check"></i></button>
+                    <button class="select-option" type="button" role="option" data-value="CAD" aria-selected="false">CAD <i class="bx bx-check"></i></button>
+                </div>
+                <input type="hidden" id="f-cur" value="USD">
+            </div>
+        </div>
+    </div>
+    <div class="field">
+        <label>цвет карты</label>
+        <div class="dots" id="dots"></div>
+    </div>
+    <div class="actions">
+        <button class="btn" id="save"><i class="bx bx-check"></i>сохранить</button>
+        <button class="btn-ghost" id="cancel">отмена</button>
+    </div>
+</aside>
+
+<aside class="panel pin-panel" id="pin-panel" aria-labelledby="pin-panel-title">
+    <h2 id="pin-panel-title">изменить PIN-код</h2>
+    <p class="sub pin-panel-sub">PIN из 6 цифр надёжнее короткого варианта. после смены карты будут зашифрованы новым PIN.</p>
+    <div class="field">
+        <label for="pin-current" id="pin-current-label">текущий PIN</label>
+        <div class="password-wrap">
+            <input type="password" id="pin-current" inputmode="numeric" pattern="[0-9]*" maxlength="6" autocomplete="off">
+            <button class="password-toggle" type="button" data-password-toggle="pin-current" aria-label="показать PIN"><i class="bx bx-eye"></i></button>
+        </div>
+        <div class="field-error"></div>
+    </div>
+    <div class="field">
+        <label for="pin-new">новый PIN</label>
+        <div class="password-wrap">
+            <input type="password" id="pin-new" inputmode="numeric" pattern="[0-9]*" maxlength="6" autocomplete="off">
+            <button class="password-toggle" type="button" data-password-toggle="pin-new" aria-label="показать PIN"><i class="bx bx-eye"></i></button>
+        </div>
+        <div class="field-error"></div>
+    </div>
+    <div class="field">
+        <label for="pin-confirm">повтор нового PIN</label>
+        <div class="password-wrap">
+            <input type="password" id="pin-confirm" inputmode="numeric" pattern="[0-9]*" maxlength="6" autocomplete="off">
+            <button class="password-toggle" type="button" data-password-toggle="pin-confirm" aria-label="показать PIN"><i class="bx bx-eye"></i></button>
+        </div>
+        <div class="field-error"></div>
+    </div>
+    <div class="actions">
+        <button class="btn" id="pin-save" type="button"><i class="bx bx-check"></i>сохранить PIN</button>
+        <button class="btn-ghost" id="pin-cancel" type="button">отмена</button>
+    </div>
+</aside>
+
+<div id="notifications"></div>
+
+<footer>
+    <div class="foot-in">
+        <span>© 2026 pay</span>
+        <span>данные не покидают это устройство</span>
+    </div>
+</footer>
+
+<script src="app.js"></script>
+</body>
+</html>
