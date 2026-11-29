@@ -25,7 +25,6 @@ const COLORS = [
     'linear-gradient(135deg,#74ebd5,#acb6e5)'
 ];
 
-// показываем только отобранные градиенты, но сохраняем старые индексы карт
 const PALETTE = [0, 1, 2, 3, 5, 6, 8, 11, 14, 15, 18, 20];
 
 const enc = new TextEncoder();
@@ -68,9 +67,11 @@ function fail(id, msg) {
     $(id).focus();
 }
 
-function setBusy(on) {
+function setBusy(on, creating = false) {
     $('lock-submit').disabled = on;
-    $('lock-label').textContent = on ? '...' : 'продолжить';
+    $('lock-label').textContent = on
+        ? (creating ? 'создаём...' : 'проверяем...')
+        : (readVault() === null ? 'создать хранилище' : 'открыть хранилище');
 }
 
 function mini(icon, label) {
@@ -99,8 +100,6 @@ document.querySelectorAll('[data-password-toggle]').forEach(button => {
         const show = input.type === 'password';
         input.type = show ? 'text' : 'password';
         button.querySelector('i').className = 'bx ' + (show ? 'bx-eye-slash' : 'bx-eye');
-        const label = input.dataset.credentialMode === 'legacy' ? 'пароль' : 'PIN';
-        button.setAttribute('aria-label', `\${show ? 'скрыть' : 'показать'} ${label}`);
     });
 });
 
@@ -110,8 +109,6 @@ function resetPasswordToggles() {
         if (input) input.type = 'password';
         const icon = button.querySelector('i');
         if (icon) icon.className = 'bx bx-eye';
-        const label = input && input.dataset.credentialMode === 'legacy' ? 'пароль' : 'PIN';
-        button.setAttribute('aria-label', `показать ${label}`);
     });
 }
 
@@ -119,12 +116,39 @@ function sanitizePin(input) {
     if (input.dataset.credentialMode === 'legacy') return;
     const start = input.selectionStart ?? input.value.length;
     const digitsBefore = input.value.slice(0, start).replace(/\D/g, '').length;
-    input.value = input.value.replace(/\D/g, '').slice(0, 6);
+    input.value = input.value.replace(/\D/g, '').slice(0, 12);
     input.setSelectionRange(Math.min(digitsBefore, input.value.length), Math.min(digitsBefore, input.value.length));
 }
 
 ['pw', 'pw2', 'pin-new', 'pin-confirm'].forEach(id => {
     $(id).addEventListener('input', event => sanitizePin(event.currentTarget));
+});
+
+const PIN_HINTS = [
+    'чем длиннее PIN-код, тем он надёжнее: лучше от 8 цифр.',
+    'слишком короткий PIN-код: нужно минимум 6 цифр.',
+    'базовая защита: лучше 8 цифр и больше.',
+    'хорошая защита.',
+    'надёжная защита.'
+];
+
+function pinLevel(length) {
+    if (length >= 10) return 3;
+    if (length >= 8) return 2;
+    if (length >= 6) return 1;
+    return 0;
+}
+
+function updatePinHint(inputId, hintId) {
+    const length = $(inputId).value.length;
+    const level = pinLevel(length);
+    const hint = $(hintId);
+    hint.dataset.level = String(level);
+    hint.querySelector('p').textContent = length === 0 ? PIN_HINTS[0] : length < 6 ? PIN_HINTS[1] : PIN_HINTS[level + 1];
+}
+
+[['pw', 'pin-hint'], ['pin-new', 'pin-new-hint']].forEach(([inputId, hintId]) => {
+    $(inputId).addEventListener('input', () => updatePinHint(inputId, hintId));
 });
 
 async function deriveKey(pw, salt, it) {
@@ -144,12 +168,12 @@ async function persist() {
     localStorage.setItem(STORE, JSON.stringify({ v: 1, credential: st.credential || 'legacy', it: st.it, salt: toB64(st.salt), iv: toB64(iv), data: toB64(buf) }));
 }
 
-async function safeSave() {
+async function safeSave(errorText = 'не удалось сохранить изменения') {
     try {
         await persist();
         return true;
     } catch {
-        notify('не удалось сохранить', 'error');
+        notify(errorText, 'error');
         return false;
     }
 }
@@ -164,17 +188,21 @@ function readVault() {
     }
 }
 
-function configureCredentialFields(legacy = false) {
+function configureCredentialFields(legacy = false, exists = false) {
     const pw = $('pw');
     const pw2 = $('pw2');
-    $('pw-label').textContent = legacy ? 'прежний пароль' : 'PIN-код';
-    $('pw2-field').querySelector('label').textContent = 'повтор PIN-кода';
+    $('pw-label').textContent = legacy
+        ? 'введите пароль'
+        : exists
+            ? 'введите PIN-код'
+            : 'создайте PIN-код';
+    $('pw2-field').querySelector('label').textContent = 'повторите PIN-код';
     if (legacy) pw.removeAttribute('maxlength');
-    else pw.maxLength = 6;
+    else pw.maxLength = 12;
     pw.inputMode = legacy ? 'text' : 'numeric';
     pw.removeAttribute('pattern');
     if (!legacy) pw.setAttribute('pattern', '[0-9]*');
-    pw2.maxLength = 6;
+    pw2.maxLength = 12;
     pw2.inputMode = 'numeric';
     pw2.setAttribute('pattern', '[0-9]*');
     pw.dataset.credentialMode = legacy ? 'legacy' : 'pin';
@@ -188,17 +216,23 @@ function showLock() {
     $('lock-btn').classList.add('hidden');
     $('lock').classList.remove('hidden');
     revealPage($('lock'));
-    $('lock-title').textContent = exists ? 'вход в хранилище' : 'создание PIN-кода';
+    $('lock-title').textContent = exists ? 'вход в хранилище' : 'создание хранилища';
     $('lock-sub').textContent = legacy
-        ? 'введи прежний пароль. после входа его можно заменить на PIN-код из 4–6 цифр'
+        ? 'введите пароль, чтобы открыть хранилище.'
         : exists
-            ? 'введи PIN-код, чтобы расшифровать карты на этом устройстве'
-            : 'создай PIN-код из 4–6 цифр. он будет использоваться для шифрования карт в этом браузере';
-    configureCredentialFields(legacy);
+            ? 'введите PIN-код, чтобы открыть хранилище.'
+            : 'создайте PIN-код из 6–12 цифр. он будет использоваться для шифрования данных карт.';
+    configureCredentialFields(legacy, exists);
+    $('lock-label').textContent = exists ? 'открыть хранилище' : 'создать хранилище';
+    $('lock-submit').querySelector('i').className = 'bx ' + (exists ? 'bx-lock-open' : 'bx-lock');
     $('pw2-field').classList.toggle('hidden', exists);
+    $('pin-hint').classList.toggle('hidden', exists);
     $('wipe').classList.toggle('hidden', !exists);
+    wipeLabel = legacy ? 'забыли пароль?' : 'забыли PIN-код?';
+    $('wipe').textContent = wipeLabel;
     $('pw').value = '';
     $('pw2').value = '';
+    updatePinHint('pw', 'pin-hint');
     resetPasswordToggles();
     $('pw').focus();
 }
@@ -237,16 +271,19 @@ async function submit() {
     const creating = stored === null;
     const pinCredential = creating || stored.credential === 'pin';
 
-    if (pinCredential && !/^\d{4,6}$/.test(pw)) {
-        return fail('pw', 'PIN должен содержать 4–6 цифр');
+    if (!pw) return fail('pw', pinCredential ? 'введите PIN-код' : 'введите пароль');
+    if (pinCredential && !/^\d{4,12}$/.test(pw)) {
+        return fail('pw', creating ? 'PIN-код должен содержать от 6 до 12 цифр' : 'PIN-код состоит из 4–12 цифр');
+    }
+    if (creating && pw.length < 6) {
+        return fail('pw', 'PIN-код должен содержать от 6 до 12 цифр');
     }
     if (creating && pw !== $('pw2').value) {
-        return fail('pw2', 'PIN-коды не совпадают');
+        return fail('pw2', $('pw2').value ? 'PIN-коды не совпадают' : 'повторите PIN-код');
     }
-    if (!creating && !pw) return fail('pw', 'значение не введено');
 
     st.busy = true;
-    setBusy(true);
+    setBusy(true, creating);
     try {
         if (creating) {
             st.salt = crypto.getRandomValues(new Uint8Array(16));
@@ -271,12 +308,12 @@ async function submit() {
         resetPasswordToggles();
         showVault();
         if (st.credential === 'legacy') {
-            notify('можно заменить прежний пароль на PIN-код', 'info');
+            notify('пароль можно заменить на PIN-код через кнопку «изменить PIN»', 'info');
         }
     } catch {
         st.key = null;
         if (creating) notify('не удалось создать хранилище', 'error');
-        else fail('pw', 'неверный PIN или пароль');
+        else fail('pw', pinCredential ? 'неверный PIN-код' : 'неверный пароль');
     } finally {
         st.busy = false;
         setBusy(false);
@@ -291,7 +328,7 @@ function render() {
     list.replaceChildren();
     if (!st.cards.length) {
         const box = el('div', 'empty');
-        box.append(el('i', 'bx bx-credit-card'), el('p', '', 'не добавлено ни одной карты'));
+        box.append(el('i', 'bx bx-credit-card'), el('p', '', 'пока нет сохранённых карт'));
         list.appendChild(box);
         return;
     }
@@ -365,7 +402,7 @@ function cardEl(c) {
     let armed = 0;
     del.addEventListener('click', async () => {
         if (!armed) {
-            del.querySelector('span').textContent = 'точно?';
+            del.querySelector('span').textContent = 'точно удалить?';
             armed = setTimeout(() => {
                 armed = 0;
                 del.querySelector('span').textContent = 'удалить';
@@ -373,10 +410,15 @@ function cardEl(c) {
             return;
         }
         clearTimeout(armed);
+        const previousCards = st.cards;
         st.cards = st.cards.filter(x => x.id !== c.id);
-        await safeSave();
-        render();
-        notify('карта удалена', 'success');
+        if (await safeSave('не удалось удалить карту')) {
+            render();
+            notify('карта удалена', 'success');
+        } else {
+            st.cards = previousCards;
+            render();
+        }
     });
 
     card.append(top, num, foot);
@@ -420,7 +462,6 @@ function buildDots() {
         d.type = 'button';
         d.dataset.color = String(colorIndex);
         d.style.background = COLORS[colorIndex];
-        d.setAttribute('aria-label', 'градиент');
         d.setAttribute('aria-pressed', 'false');
         d.append(el('i', 'bx bx-check'));
         d.addEventListener('click', () => pick(colorIndex));
@@ -482,9 +523,9 @@ function openPanel() {
 function openPinPanel() {
     closePanel();
     const legacy = st.credential !== 'pin';
-    $('pin-current-label').textContent = legacy ? 'текущий пароль' : 'текущий PIN';
+    $('pin-current-label').textContent = legacy ? 'введите текущий пароль' : 'введите текущий PIN-код';
     if (legacy) $('pin-current').removeAttribute('maxlength');
-    else $('pin-current').maxLength = 6;
+    else $('pin-current').maxLength = 12;
     $('pin-current').inputMode = legacy ? 'text' : 'numeric';
     $('pin-current').dataset.credentialMode = legacy ? 'legacy' : 'pin';
     if (legacy) $('pin-current').removeAttribute('pattern');
@@ -500,6 +541,7 @@ function closePanel() {
     $('panel').classList.remove('open');
     $('pin-panel').classList.remove('open');
     ['f-alias', 'f-number', 'f-exp', 'pin-current', 'pin-new', 'pin-confirm'].forEach(id => { $(id).value = ''; });
+    updatePinHint('pin-new', 'pin-new-hint');
     resetPasswordToggles();
     document.querySelectorAll('.field.invalid').forEach(f => f.classList.remove('invalid'));
     $('f-cur').value = 'USD';
@@ -589,11 +631,11 @@ async function addCard() {
     const exp = $('f-exp').value;
     let bad = false;
     if (!validExp(exp)) {
-        fail('f-exp', 'неверный срок карты');
+        fail('f-exp', 'укажите будущий срок действия в формате мм/гг');
         bad = true;
     }
     if (number.length < 13 || !luhn(number)) {
-        fail('f-number', 'неверный номер карты');
+        fail('f-number', 'укажите корректный номер карты');
         bad = true;
     }
     if (bad) return;
@@ -606,7 +648,7 @@ async function addCard() {
         color: st.color
     };
     st.cards.push(card);
-    if (await safeSave()) {
+    if (await safeSave('не удалось сохранить карту')) {
         render();
         closePanel();
         notify('карта добавлена', 'success');
@@ -621,9 +663,9 @@ async function saveNewPin() {
     const next = $('pin-new').value;
     const confirm = $('pin-confirm').value;
 
-    if (!current) return fail('pin-current', 'введи текущий PIN или пароль');
-    if (!/^\d{4,6}$/.test(next)) return fail('pin-new', 'новый PIN должен содержать 4–6 цифр');
-    if (next !== confirm) return fail('pin-confirm', 'PIN-коды не совпадают');
+    if (!current) return fail('pin-current', st.credential === 'pin' ? 'введите текущий PIN-код' : 'введите текущий пароль');
+    if (!/^\d{6,12}$/.test(next)) return fail('pin-new', 'новый PIN-код должен содержать от 6 до 12 цифр');
+    if (next !== confirm) return fail('pin-confirm', confirm ? 'PIN-коды не совпадают' : 'повторите новый PIN-код');
 
     st.busy = true;
     $('pin-save').disabled = true;
@@ -644,7 +686,7 @@ async function saveNewPin() {
                 fromB64(stored.data)
             );
         } catch {
-            return fail('pin-current', 'неверный текущий PIN или пароль');
+            return fail('pin-current', stored.credential === 'pin' ? 'неверный текущий PIN-код' : 'неверный пароль');
         }
 
         const newSalt = crypto.getRandomValues(new Uint8Array(16));
@@ -673,7 +715,7 @@ async function saveNewPin() {
         notify('PIN-код изменён', 'success');
         bump();
     } catch {
-        notify('не удалось изменить PIN-код', 'error');
+        notify('не удалось сохранить новый PIN-код', 'error');
     } finally {
         st.busy = false;
         $('pin-save').disabled = false;
@@ -681,7 +723,7 @@ async function saveNewPin() {
 }
 
 let wipeTimer = 0;
-const wipeLabel = 'забыли PIN-код?';
+let wipeLabel = 'забыли PIN-код?';
 $('wipe').addEventListener('click', () => {
     if (!wipeTimer) {
         $('wipe').textContent = 'нажмите, чтобы сбросить хранилище';
@@ -696,7 +738,7 @@ $('wipe').addEventListener('click', () => {
     $('wipe').textContent = wipeLabel;
     localStorage.removeItem(STORE);
     showLock();
-    notify('хранилище стёрто', 'info');
+    notify('хранилище удалено. можно создать новое.', 'info');
 });
 
 $('lock-submit').addEventListener('click', submit);
@@ -725,6 +767,6 @@ document.addEventListener('keydown', e => {
 buildDots();
 showLock();
 if (!window.crypto || !crypto.subtle) {
-    $('lock-sub').textContent = 'для шифрования нужна защищённая страница (https)';
+    $('lock-sub').textContent = 'для работы pay требуется защищённое соединение HTTPS.';
     $('lock-submit').disabled = true;
 }

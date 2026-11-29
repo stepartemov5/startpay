@@ -3,13 +3,15 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' https://fonts.googleapis.com https://cdn.boxicons.com; font-src https://fonts.gstatic.com https://cdn.boxicons.com; img-src 'self' data:; manifest-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' https://fonts.googleapis.com https://cdn.boxicons.com; font-src https://fonts.gstatic.com https://cdn.boxicons.com; img-src 'self' data:; base-uri 'none'; form-action 'none'; manifest-src 'self'">
 <title>pay: кошелёк</title>
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="manifest" href="manifest.json">
 <script src="theme.js"></script>
 <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@200;400;500;800&display=swap" rel="stylesheet">
 <link href="https://cdn.boxicons.com/3.0.8/fonts/basic/boxicons.min.css" rel="stylesheet">
 <link rel="stylesheet" href="style.css">
-<link rel="manifest" href="manifest.json">
 </head>
 <body>
 
@@ -18,32 +20,36 @@
     <div class="nav-right">
         <a href="index.html" class="nav-link"><span data-text="главная">главная</span></a>
         <a href="wallet.html" class="nav-link active"><span data-text="кошелёк">кошелёк</span></a>
-        <button class="theme-toggle" id="theme-toggle" type="button" aria-label="включить тёмную тему"><i class="bx bx-moon"></i></button>
+        <button class="theme-toggle" id="theme-toggle" type="button"><i class="bx bx-moon"></i></button>
         <button class="btn-ghost hidden" id="lock-btn"><i class="bx bx-lock"></i>заблокировать</button>
     </div>
 </nav>
 
 <section class="lock" id="lock">
     <div class="lock-box">
-        <h1 id="lock-title">создание PIN-кода</h1>
-        <p class="sub" id="lock-sub"></p>
+        <h1 id="lock-title">создание хранилища</h1>
+        <p class="sub" id="lock-sub">создайте PIN-код из 6–12 цифр для защиты данных карт.</p>
         <div class="field">
-            <label for="pw" id="pw-label">PIN-код</label>
+            <label for="pw" id="pw-label">создайте PIN-код</label>
             <div class="password-wrap">
-                <input type="password" id="pw" inputmode="numeric" pattern="[0-9]*" maxlength="6" autocomplete="off">
-                <button class="password-toggle" type="button" data-password-toggle="pw" aria-label="показать пароль"><i class="bx bx-eye"></i></button>
+                <input type="password" id="pw" inputmode="numeric" pattern="[0-9]*" maxlength="12" autocomplete="off">
+                <button class="password-toggle" type="button" data-password-toggle="pw"><i class="bx bx-eye"></i></button>
             </div>
             <div class="field-error"></div>
+            <div class="pin-hint hidden" id="pin-hint" data-level="0">
+            <div class="pin-bars"><span></span><span></span><span></span></div>
+            <p>чем длиннее PIN-код, тем он надёжнее: лучше от 8 цифр.</p>
+        </div>
         </div>
         <div class="field" id="pw2-field">
-            <label for="pw2">повтор PIN-кода</label>
+            <label for="pw2">повторите PIN-код</label>
             <div class="password-wrap">
-                <input type="password" id="pw2" inputmode="numeric" pattern="[0-9]*" maxlength="6" autocomplete="off">
-                <button class="password-toggle" type="button" data-password-toggle="pw2" aria-label="показать пароль"><i class="bx bx-eye"></i></button>
+                <input type="password" id="pw2" inputmode="numeric" pattern="[0-9]*" maxlength="12" autocomplete="off">
+                <button class="password-toggle" type="button" data-password-toggle="pw2"><i class="bx bx-eye"></i></button>
             </div>
             <div class="field-error"></div>
         </div>
-        <button class="btn" id="lock-submit"><i class="bx bx-lock-open"></i><span id="lock-label">продолжить</span></button>
+        <button class="btn" id="lock-submit"><i class="bx bx-lock-open"></i><span id="lock-label">создать хранилище</span></button>
         <br>
         <button class="link hidden" id="wipe">забыли PIN-код?</button>
     </div>
@@ -53,7 +59,7 @@
     <div class="head">
         <div>
             <h1>карты</h1>
-            <p class="sub">всё хранится только в этом браузере и зашифровано</p>
+            <p class="sub">данные карт зашифрованы и хранятся только в этом браузере</p>
         </div>
         <div class="head-actions">
             <button class="btn-ghost" id="change-pin-btn" type="button"><i class="bx bx-lock"></i>изменить PIN</button>
@@ -68,8 +74,8 @@
 <aside class="panel" id="panel">
     <h2>новая карта</h2>
     <div class="field">
-        <label for="f-alias">название</label>
-        <input type="text" id="f-alias" maxlength="20" placeholder="напр. личная" autocomplete="off">
+        <label for="f-alias">название карты</label>
+        <input type="text" id="f-alias" maxlength="20" placeholder="например, личная" autocomplete="off">
     </div>
     <div class="field">
         <label for="f-number">номер карты</label>
@@ -78,7 +84,7 @@
     </div>
     <div class="row">
         <div class="field">
-            <label for="f-exp">срок (мм/гг)</label>
+            <label for="f-exp">срок действия (мм/гг)</label>
             <input type="text" id="f-exp" inputmode="numeric" maxlength="5" placeholder="05/28" autocomplete="off">
             <div class="field-error"></div>
         </div>
@@ -111,33 +117,37 @@
 
 <aside class="panel pin-panel" id="pin-panel" aria-labelledby="pin-panel-title">
     <h2 id="pin-panel-title">изменить PIN-код</h2>
-    <p class="sub pin-panel-sub">PIN из 6 цифр надёжнее короткого варианта. после смены карты будут зашифрованы новым PIN.</p>
+    <p class="sub pin-panel-sub">новый PIN-код будет использоваться для шифрования всех сохранённых карт.</p>
     <div class="field">
-        <label for="pin-current" id="pin-current-label">текущий PIN</label>
+        <label for="pin-current" id="pin-current-label">введите текущий PIN-код</label>
         <div class="password-wrap">
-            <input type="password" id="pin-current" inputmode="numeric" pattern="[0-9]*" maxlength="6" autocomplete="off">
-            <button class="password-toggle" type="button" data-password-toggle="pin-current" aria-label="показать PIN"><i class="bx bx-eye"></i></button>
+            <input type="password" id="pin-current" inputmode="numeric" pattern="[0-9]*" maxlength="12" autocomplete="off">
+            <button class="password-toggle" type="button" data-password-toggle="pin-current"><i class="bx bx-eye"></i></button>
         </div>
         <div class="field-error"></div>
     </div>
     <div class="field">
-        <label for="pin-new">новый PIN</label>
+        <label for="pin-new">новый PIN-код</label>
         <div class="password-wrap">
-            <input type="password" id="pin-new" inputmode="numeric" pattern="[0-9]*" maxlength="6" autocomplete="off">
-            <button class="password-toggle" type="button" data-password-toggle="pin-new" aria-label="показать PIN"><i class="bx bx-eye"></i></button>
+            <input type="password" id="pin-new" inputmode="numeric" pattern="[0-9]*" maxlength="12" autocomplete="off">
+            <button class="password-toggle" type="button" data-password-toggle="pin-new"><i class="bx bx-eye"></i></button>
         </div>
         <div class="field-error"></div>
+        <div class="pin-hint" id="pin-new-hint" data-level="0">
+            <div class="pin-bars"><span></span><span></span><span></span></div>
+            <p>чем длиннее PIN-код, тем он надёжнее: лучше от 8 цифр.</p>
+        </div>
     </div>
     <div class="field">
-        <label for="pin-confirm">повтор нового PIN</label>
+        <label for="pin-confirm">повторите новый PIN-код</label>
         <div class="password-wrap">
-            <input type="password" id="pin-confirm" inputmode="numeric" pattern="[0-9]*" maxlength="6" autocomplete="off">
-            <button class="password-toggle" type="button" data-password-toggle="pin-confirm" aria-label="показать PIN"><i class="bx bx-eye"></i></button>
+            <input type="password" id="pin-confirm" inputmode="numeric" pattern="[0-9]*" maxlength="12" autocomplete="off">
+            <button class="password-toggle" type="button" data-password-toggle="pin-confirm"><i class="bx bx-eye"></i></button>
         </div>
         <div class="field-error"></div>
     </div>
     <div class="actions">
-        <button class="btn" id="pin-save" type="button"><i class="bx bx-check"></i>сохранить PIN</button>
+        <button class="btn" id="pin-save" type="button"><i class="bx bx-check"></i>сохранить PIN-код</button>
         <button class="btn-ghost" id="pin-cancel" type="button">отмена</button>
     </div>
 </aside>
@@ -147,7 +157,7 @@
 <footer>
     <div class="foot-in">
         <span>© 2026 pay</span>
-        <span>данные не покидают это устройство</span>
+        <span>данные хранятся только в этом браузере</span>
     </div>
 </footer>
 

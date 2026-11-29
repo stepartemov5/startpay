@@ -3,13 +3,15 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' https://fonts.googleapis.com https://cdn.boxicons.com; font-src https://fonts.gstatic.com https://cdn.boxicons.com; img-src 'self' data:; manifest-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' https://fonts.googleapis.com https://cdn.boxicons.com; font-src https://fonts.gstatic.com https://cdn.boxicons.com; img-src 'self' data:; base-uri 'none'; form-action 'none'; manifest-src 'self'">
 <title>pay: хранилище карт</title>
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="manifest" href="manifest.json">
 <script src="theme.js"></script>
 <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@200;400;500;800&display=swap" rel="stylesheet">
 <link href="https://cdn.boxicons.com/3.0.8/fonts/basic/boxicons.min.css" rel="stylesheet">
 <link rel="stylesheet" href="style.css">
-<link rel="manifest" href="manifest.json">
 </head>
 <body>
 
@@ -18,14 +20,14 @@
     <div class="nav-right">
         <a href="index.html" class="nav-link active"><span data-text="главная">главная</span></a>
         <a href="wallet.html" class="nav-link"><span data-text="кошелёк">кошелёк</span></a>
-        <button class="theme-toggle" id="theme-toggle" type="button" aria-label="включить тёмную тему"><i class="bx bx-moon"></i></button>
+        <button class="theme-toggle" id="theme-toggle" type="button"><i class="bx bx-moon"></i></button>
     </div>
 </nav>
 
 <section class="hero">
     <div class="hero-copy">
         <h1>карты под замком</h1>
-        <p class="sub">pay шифрует номера карт паролем и хранит их только в этом браузере. без оплаты, без аккаунта, без сервера.</p>
+        <p class="sub">pay шифрует данные карт PIN-кодом и хранит их только в этом браузере. без оплаты, регистрации и сервера.</p>
         <a href="wallet.html" class="btn"><i class="bx bx-lock-open"></i>открыть кошелёк</a>
     </div>
     <div class="stack" aria-hidden="true">
@@ -39,12 +41,12 @@
     <div class="feature">
         <i class="bx bx-lock"></i>
         <h3>шифрование</h3>
-        <p>AES-256: пароль превращается в ключ, карты лежат только в зашифрованном виде.</p>
+        <p>AES-256: PIN-код используется для создания ключа шифрования. карты хранятся только в зашифрованном виде.</p>
     </div>
     <div class="feature">
         <i class="bx bx-shield"></i>
         <h3>всё на устройстве</h3>
-        <p>данные не отправляются на сервер и не покидают этот браузер.</p>
+        <p>данные не отправляются на сервер и остаются в этом браузере.</p>
     </div>
     <div class="feature">
         <i class="bx bx-timer"></i>
@@ -58,10 +60,74 @@
     </div>
 </section>
 
+<section class="section reveal">
+    <h2>как это работает</h2>
+    <div class="steps">
+        <div class="step">
+            <span class="step-num">1</span>
+            <h3>создать PIN-код</h3>
+            <p>6–12 цифр, из которых строится ключ шифрования. сам PIN-код нигде не хранится.</p>
+        </div>
+        <div class="step">
+            <span class="step-num">2</span>
+            <h3>добавить карты</h3>
+            <p>название, номер, срок действия и градиент. CVV не запрашивается.</p>
+        </div>
+        <div class="step">
+            <span class="step-num">3</span>
+            <h3>открывать по PIN-коду</h3>
+            <p>карты расшифровываются только после ввода PIN-кода и блокируются сами.</p>
+        </div>
+    </div>
+</section>
+
+<section class="section reveal">
+    <h2>как карта хранится в браузере</h2>
+    <div class="demo">
+        <div class="demo-box">
+            <div class="demo-label"><i class="bx bx-eye"></i>на экране</div>
+            <div class="demo-card" aria-hidden="true">
+                <span>личная</span>
+                <div class="demo-num">4242 4242 4242 4242</div>
+                <div class="demo-foot"><span>USD</span><span>05/28</span></div>
+            </div>
+            <p class="demo-note">тестовая карта: данные ненастоящие.</p>
+        </div>
+        <div class="demo-box">
+            <div class="demo-label"><i class="bx bx-lock"></i>в хранилище</div>
+            <div class="demo-cipher" id="demo-cipher" aria-live="polite">...</div>
+            <p class="demo-note">AES-256-GCM со случайным ключом и случайным IV: каждый раз результат другой, а без ключа его не прочитать.</p>
+            <button class="btn-ghost" id="demo-btn" type="button"><i class="bx bx-lock"></i>зашифровать снова</button>
+        </div>
+    </div>
+</section>
+
+<section class="section reveal">
+    <h2>частые вопросы</h2>
+    <div class="faq">
+        <details>
+            <summary>что будет, если забыть PIN-код?<i class="bx bx-chevron-down"></i></summary>
+            <p>восстановить его невозможно: ключ шифрования строится из PIN-кода и нигде не хранится. хранилище можно сбросить и создать заново, но сохранённые карты при этом удалятся.</p>
+        </details>
+        <details>
+            <summary>хранится ли CVV?<i class="bx bx-chevron-down"></i></summary>
+            <p>нет. pay не запрашивает и не хранит CVV.</p>
+        </details>
+        <details>
+            <summary>где лежат данные карт?<i class="bx bx-chevron-down"></i></summary>
+            <p>в хранилище этого браузера, только в зашифрованном виде. если очистить данные сайта, карты пропадут, а на другое устройство они не переносятся.</p>
+        </details>
+        <details>
+            <summary>можно ли платить через pay?<i class="bx bx-chevron-down"></i></summary>
+            <p>нет. pay только хранит данные карт и ничего не оплачивает.</p>
+        </details>
+    </div>
+</section>
+
 <footer>
     <div class="foot-in">
         <span>© 2026 pay</span>
-        <span>данные не покидают это устройство</span>
+        <span>данные хранятся только в этом браузере</span>
     </div>
 </footer>
 
