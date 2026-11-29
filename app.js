@@ -30,7 +30,7 @@ const PALETTE = [0, 1, 2, 3, 5, 6, 8, 11, 14, 15, 18, 20];
 const enc = new TextEncoder();
 const dec = new TextDecoder();
 const $ = id => document.getElementById(id);
-const st = { key: null, salt: null, it: ITER, cards: [], color: 0, idle: null, busy: false, credential: 'pin' };
+const st = { key: null, salt: null, it: ITER, cards: [], color: 0, idle: null, busy: false, credential: 'pin', editingId: null };
 
 const toB64 = buf => {
     let s = '';
@@ -367,9 +367,15 @@ function cardEl(c) {
         safeSave();
     });
 
+    const edit = el('button', 'mini mini-icon');
+    edit.type = 'button';
+    edit.title = 'изменить карту';
+    edit.setAttribute('aria-label', 'изменить карту');
+    edit.append(el('i', 'bx bx-edit'));
+    edit.addEventListener('click', () => openPanel(c));
     const del = mini('bx-trash', 'удалить');
     const top = el('div', 'card-top');
-    top.append(alias, del);
+    top.append(alias, edit, del);
 
     const num = el('div', 'num', mask(c.number));
 
@@ -477,6 +483,8 @@ function openCurrencyMenu() {
     const menu = $('f-cur-menu');
     menu.hidden = false;
     void menu.offsetWidth;
+    const active = menu.querySelector('[aria-selected="true"]');
+    menu.scrollTop = active ? Math.max(0, active.offsetTop - 6) : 0;
     $('currency-select').classList.add('open');
     $('f-cur-trigger').setAttribute('aria-expanded', 'true');
 }
@@ -499,12 +507,7 @@ $('f-cur-trigger').addEventListener('click', () => {
 
 document.querySelectorAll('.select-option').forEach(option => {
     option.addEventListener('click', () => {
-        const value = option.dataset.value;
-        $('f-cur').value = value;
-        $('f-cur-label').textContent = value;
-        document.querySelectorAll('.select-option').forEach(item => {
-            item.setAttribute('aria-selected', String(item === option));
-        });
+        setCurrency(option.dataset.value);
         closeCurrencyMenu();
     });
 });
@@ -513,8 +516,25 @@ document.addEventListener('pointerdown', event => {
     if (!$('currency-select').contains(event.target)) closeCurrencyMenu();
 });
 
-function openPanel() {
+function setCurrency(value) {
+    $('f-cur').value = value;
+    $('f-cur-label').textContent = value;
+    document.querySelectorAll('.select-option').forEach(option => {
+        option.setAttribute('aria-selected', String(option.dataset.value === value));
+    });
+}
+
+function openPanel(card = null) {
     closePanel();
+    if (card) {
+        st.editingId = card.id;
+        $('panel-title').textContent = 'изменить карту';
+        $('f-alias').value = card.alias;
+        $('f-number').value = fmt(card.number);
+        $('f-exp').value = card.exp;
+        setCurrency(card.cur);
+        pick(card.color ?? 0);
+    }
     $('overlay').classList.add('open');
     $('panel').classList.add('open');
     $('f-alias').focus();
@@ -544,12 +564,10 @@ function closePanel() {
     updatePinHint('pin-new', 'pin-new-hint');
     resetPasswordToggles();
     document.querySelectorAll('.field.invalid').forEach(f => f.classList.remove('invalid'));
-    $('f-cur').value = 'USD';
-    $('f-cur-label').textContent = 'USD';
-    document.querySelectorAll('.select-option').forEach(option => {
-        option.setAttribute('aria-selected', String(option.dataset.value === 'USD'));
-    });
+    setCurrency('USD');
     pick(0);
+    st.editingId = null;
+    $('panel-title').textContent = 'новая карта';
 }
 
 function positionFromDigitCount(value, count, afterSeparator = false) {
@@ -626,11 +644,13 @@ $('f-exp').addEventListener('input', e => {
     input.setSelectionRange(caret, caret);
 });
 
-async function addCard() {
+async function saveCard() {
     const number = $('f-number').value.replace(/\D/g, '');
     const exp = $('f-exp').value;
+    const existing = st.editingId === null ? null : st.cards.find(c => c.id === st.editingId);
+    const expUnchanged = Boolean(existing) && existing.exp === exp;
     let bad = false;
-    if (!validExp(exp)) {
+    if (!expUnchanged && !validExp(exp)) {
         fail('f-exp', 'укажите будущий срок действия в формате мм/гг');
         bad = true;
     }
@@ -639,9 +659,22 @@ async function addCard() {
         bad = true;
     }
     if (bad) return;
+    const alias = $('f-alias').value.trim() || 'карта';
+    if (existing) {
+        const previous = { ...existing };
+        Object.assign(existing, { alias, number, exp, cur: $('f-cur').value, color: st.color });
+        if (await safeSave('не удалось сохранить изменения')) {
+            render();
+            closePanel();
+            notify('изменения сохранены', 'success');
+        } else {
+            Object.assign(existing, previous);
+        }
+        return;
+    }
     const card = {
         id: Date.now() + Math.random(),
-        alias: $('f-alias').value.trim() || 'карта',
+        alias,
         number,
         exp,
         cur: $('f-cur').value,
@@ -752,8 +785,8 @@ $('lock-btn').addEventListener('click', lockNow);
 $('change-pin-btn').addEventListener('click', openPinPanel);
 $('pin-save').addEventListener('click', saveNewPin);
 $('pin-cancel').addEventListener('click', closePanel);
-$('add-btn').addEventListener('click', openPanel);
-$('save').addEventListener('click', addCard);
+$('add-btn').addEventListener('click', () => openPanel());
+$('save').addEventListener('click', saveCard);
 $('cancel').addEventListener('click', closePanel);
 $('overlay').addEventListener('click', closePanel);
 document.addEventListener('keydown', e => {

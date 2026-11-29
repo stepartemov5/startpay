@@ -43,10 +43,13 @@
     margin: 0;
     padding: 0;
     box-sizing: border-box;
+    -webkit-tap-highlight-color: transparent;
 }
 
-* {
-    -webkit-tap-highlight-color: transparent;
+a,
+button,
+summary {
+    touch-action: manipulation;
 }
 
 html {
@@ -686,6 +689,9 @@ main {
     z-index: 20;
     display: grid;
     gap: 4px;
+    max-height: 236px;
+    overflow-y: auto;
+    overscroll-behavior: contain;
     padding: 6px;
     border: 1px solid var(--border);
     border-radius: 16px;
@@ -1274,7 +1280,7 @@ footer {
     border-radius: 14px;
     background: var(--input-bg);
     color: var(--muted);
-    font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
     font-size: 13px;
     line-height: 1.6;
     word-break: break-all;
@@ -1314,7 +1320,7 @@ footer {
     transition: transform .3s var(--ease);
 }
 
-.faq details[open] summary i {
+.faq details.is-open summary i {
     transform: rotate(180deg);
 }
 
@@ -1323,18 +1329,6 @@ footer {
     color: var(--muted);
     font-size: 14px;
     line-height: 1.6;
-    animation: faq-in .4s var(--ease) both;
-}
-
-@keyframes faq-in {
-    from {
-        opacity: 0;
-        transform: translateY(-6px);
-    }
-    to {
-        opacity: 1;
-        transform: none;
-    }
 }
 
 @media (max-width: 800px) {
@@ -1381,4 +1375,93 @@ footer {
     color: var(--muted);
     font-size: 12px;
     line-height: 1.4;
+}
+
+h1,
+h2,
+h3,
+.feature,
+.step,
+.demo-label,
+.demo-card,
+.demo-note,
+.faq summary,
+.notification,
+.pin-hint,
+.empty,
+.card,
+.link,
+.lock-box .sub {
+    -webkit-user-select: none;
+    user-select: none;
+}
+
+input,
+textarea,
+.demo-cipher,
+.faq p {
+    -webkit-user-select: text;
+    user-select: text;
+}
+
+.mini-icon {
+    padding: 6px 8px;
+}
+
+.select-option .cur-code {
+    font-weight: 800;
+}
+
+.select-option .cur-name {
+    flex: 1;
+    min-width: 0;
+    margin: 0 10px;
+    overflow: hidden;
+    color: var(--muted);
+    font-size: 12px;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+@media (max-width: 800px) {
+    nav {
+        gap: 12px;
+        padding: 14px 16px;
+    }
+
+    .logo {
+        flex-shrink: 0;
+        font-size: 22px;
+    }
+
+    .nav-right {
+        gap: 12px;
+        min-width: 0;
+    }
+
+    #lock-btn {
+        flex-shrink: 0;
+        width: 36px;
+        height: 36px;
+        padding: 0;
+    }
+
+    #lock-btn .btn-label {
+        display: none;
+    }
+}
+
+@media (max-width: 380px) {
+    nav {
+        gap: 8px;
+        padding: 12px;
+    }
+
+    .nav-right {
+        gap: 8px;
+    }
+
+    .nav-link {
+        font-size: 11.5px;
+    }
 }

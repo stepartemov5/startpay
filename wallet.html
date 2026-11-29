@@ -10,9 +10,6 @@
 <link rel="manifest" href="manifest.json">
 <script src="theme.js"></script>
 <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@200;400;500;800&display=swap" rel="stylesheet">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:ital,wght@0,100..800;1,100..800&display=swap" rel="stylesheet">
 <link href="https://cdn.boxicons.com/3.0.8/fonts/basic/boxicons.min.css" rel="stylesheet">
 <link rel="stylesheet" href="style.css">
 </head>
@@ -24,7 +21,7 @@
         <a href="index.html" class="nav-link"><span data-text="главная">главная</span></a>
         <a href="wallet.html" class="nav-link active"><span data-text="кошелёк">кошелёк</span></a>
         <button class="theme-toggle" id="theme-toggle" type="button"><i class="bx bx-moon"></i></button>
-        <button class="btn-ghost hidden" id="lock-btn"><i class="bx bx-lock"></i>заблокировать</button>
+        <button class="btn-ghost hidden" id="lock-btn" aria-label="заблокировать"><i class="bx bx-lock"></i><span class="btn-label">заблокировать</span></button>
     </div>
 </nav>
 
@@ -75,7 +72,7 @@
 <div class="overlay" id="overlay"></div>
 
 <aside class="panel" id="panel">
-    <h2>новая карта</h2>
+    <h2 id="panel-title">новая карта</h2>
     <div class="field">
         <label for="f-alias">название карты</label>
         <input type="text" id="f-alias" maxlength="20" placeholder="например, личная" autocomplete="off">
@@ -99,10 +96,17 @@
                     <i class="bx bx-chevron-down"></i>
                 </button>
                 <div class="select-menu" id="f-cur-menu" role="listbox" hidden>
-                    <button class="select-option" type="button" role="option" data-value="USD" aria-selected="true">USD <i class="bx bx-check"></i></button>
-                    <button class="select-option" type="button" role="option" data-value="EUR" aria-selected="false">EUR <i class="bx bx-check"></i></button>
-                    <button class="select-option" type="button" role="option" data-value="CNY" aria-selected="false">CNY <i class="bx bx-check"></i></button>
-                    <button class="select-option" type="button" role="option" data-value="CAD" aria-selected="false">CAD <i class="bx bx-check"></i></button>
+                    <button class="select-option" type="button" role="option" data-value="USD" aria-selected="true"><span class="cur-code">USD</span><span class="cur-name">доллар США</span><i class="bx bx-check"></i></button>
+                    <button class="select-option" type="button" role="option" data-value="EUR" aria-selected="false"><span class="cur-code">EUR</span><span class="cur-name">евро</span><i class="bx bx-check"></i></button>
+                    <button class="select-option" type="button" role="option" data-value="RUB" aria-selected="false"><span class="cur-code">RUB</span><span class="cur-name">рубль</span><i class="bx bx-check"></i></button>
+                    <button class="select-option" type="button" role="option" data-value="JPY" aria-selected="false"><span class="cur-code">JPY</span><span class="cur-name">иена</span><i class="bx bx-check"></i></button>
+                    <button class="select-option" type="button" role="option" data-value="GBP" aria-selected="false"><span class="cur-code">GBP</span><span class="cur-name">фунт</span><i class="bx bx-check"></i></button>
+                    <button class="select-option" type="button" role="option" data-value="CNY" aria-selected="false"><span class="cur-code">CNY</span><span class="cur-name">юань</span><i class="bx bx-check"></i></button>
+                    <button class="select-option" type="button" role="option" data-value="CAD" aria-selected="false"><span class="cur-code">CAD</span><span class="cur-name">кан. доллар</span><i class="bx bx-check"></i></button>
+                    <button class="select-option" type="button" role="option" data-value="CHF" aria-selected="false"><span class="cur-code">CHF</span><span class="cur-name">франк</span><i class="bx bx-check"></i></button>
+                    <button class="select-option" type="button" role="option" data-value="KZT" aria-selected="false"><span class="cur-code">KZT</span><span class="cur-name">тенге</span><i class="bx bx-check"></i></button>
+                    <button class="select-option" type="button" role="option" data-value="TRY" aria-selected="false"><span class="cur-code">TRY</span><span class="cur-name">лира</span><i class="bx bx-check"></i></button>
+                    <button class="select-option" type="button" role="option" data-value="AED" aria-selected="false"><span class="cur-code">AED</span><span class="cur-name">дирхам</span><i class="bx bx-check"></i></button>
                 </div>
                 <input type="hidden" id="f-cur" value="USD">
             </div>
