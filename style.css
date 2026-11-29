@@ -45,6 +45,10 @@
     box-sizing: border-box;
 }
 
+* {
+    -webkit-tap-highlight-color: transparent;
+}
+
 html {
     min-height: 100%;
     scroll-behavior: smooth;
