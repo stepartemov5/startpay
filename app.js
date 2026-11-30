@@ -132,19 +132,65 @@ const PIN_HINTS = [
     'надёжная защита.'
 ];
 
-function pinLevel(length) {
-    if (length >= 10) return 3;
-    if (length >= 8) return 2;
-    if (length >= 6) return 1;
-    return 0;
+const COMMON_PINS = new Set(['123123', '112233', '123321', '159753', '147258', '258369', '147258369', '123654', '456123', '789456', '102030', '101010', '696969', '142536', '135790', '246810', '112358']);
+
+function longestRun(pin) {
+    let best = 1;
+    let up = 1;
+    let down = 1;
+    for (let i = 1; i < pin.length; i++) {
+        const step = (Number(pin[i]) - Number(pin[i - 1]) + 10) % 10;
+        up = step === 1 ? up + 1 : 1;
+        down = step === 9 ? down + 1 : 1;
+        best = Math.max(best, up, down);
+    }
+    return best;
+}
+
+function isDateLike(pin) {
+    if (pin.length !== 8) return false;
+    const valid = (day, month, year) => year >= 1900 && year <= 2099 && month >= 1 && month <= 12 && day >= 1 && day <= 31;
+    return valid(Number(pin.slice(0, 2)), Number(pin.slice(2, 4)), Number(pin.slice(4)))
+        || valid(Number(pin.slice(6)), Number(pin.slice(4, 6)), Number(pin.slice(0, 4)));
+}
+
+function analyzePin(pin) {
+    const length = pin.length;
+    if (length === 0) return { level: 0, weak: false, text: PIN_HINTS[0] };
+    if (length < 6) return { level: 0, weak: false, text: PIN_HINTS[1] };
+
+    const steps = [];
+    for (let i = 1; i < length; i++) steps.push((Number(pin[i]) - Number(pin[i - 1]) + 10) % 10);
+
+    if (steps.every(step => step === 1) || steps.every(step => step === 9)) {
+        return { level: 0, weak: true, text: 'слишком простой PIN-код: цифры идут подряд.' };
+    }
+    for (let size = 1; size <= length / 2; size++) {
+        if (length % size === 0 && pin === pin.slice(0, size).repeat(length / size)) {
+            return { level: 0, weak: true, text: 'слишком простой PIN-код: цифры повторяются.' };
+        }
+    }
+    if (length % 2 === 0 && [...pin].every((digit, i) => digit === pin[i - (i % 2)])) {
+        return { level: 0, weak: true, text: 'слишком простой PIN-код: цифры повторяются парами.' };
+    }
+    if (pin === [...pin].reverse().join('') || COMMON_PINS.has(pin)) {
+        return { level: 0, weak: true, text: 'слишком простой PIN-код: такие коды подбирают первыми.' };
+    }
+    if (isDateLike(pin)) return { level: 0, weak: true, text: 'PIN-код похож на дату: её легко угадать.' };
+    if (new Set(pin).size <= 2) return { level: 0, weak: true, text: 'слишком мало разных цифр в PIN-коде.' };
+    if (longestRun(pin) >= 5) return { level: 1, weak: true, text: 'в PIN-коде есть длинная цепочка цифр подряд.' };
+
+    let level = length >= 10 ? 3 : length >= 8 ? 2 : 1;
+    if (new Set(pin).size < 4) level = 1;
+    return { level, weak: false, text: PIN_HINTS[level + 1] };
 }
 
 function updatePinHint(inputId, hintId) {
-    const length = $(inputId).value.length;
-    const level = pinLevel(length);
+    const result = analyzePin($(inputId).value);
     const hint = $(hintId);
-    hint.dataset.level = String(level);
-    hint.querySelector('p').textContent = length === 0 ? PIN_HINTS[0] : length < 6 ? PIN_HINTS[1] : PIN_HINTS[level + 1];
+    hint.dataset.level = String(result.level);
+    hint.dataset.weak = String(result.weak);
+    hint.querySelector('p').textContent = result.text;
 }
 
 [['pw', 'pin-hint'], ['pin-new', 'pin-new-hint']].forEach(([inputId, hintId]) => {
