@@ -102,6 +102,16 @@ i.bx {
 .password-toggle,
 .panel h2,
 .field label,
+h1,
+h2,
+h3,
+.faq summary,
+.demo-label,
+.step-num,
+.pin-hint,
+.field-error,
+.notification,
+.empty,
 footer {
     -webkit-user-select: none;
     user-select: none;
@@ -686,6 +696,9 @@ main {
     z-index: 20;
     display: grid;
     gap: 4px;
+    max-height: min(280px, 45vh);
+    overflow-y: auto;
+    overscroll-behavior: contain;
     padding: 6px;
     border: 1px solid var(--border);
     border-radius: 16px;
@@ -920,43 +933,55 @@ main {
 }
 
 .dots {
-    display: grid;
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-    gap: 10px;
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 14px;
 }
 
 .dot {
-    position: relative;
+    -webkit-appearance: none;
+    appearance: none;
     display: grid;
+    flex: 0 0 42px;
     place-items: center;
-    width: 100%;
-    aspect-ratio: 1.55;
-    overflow: hidden;
-    border: 2px solid transparent;
-    border-radius: 14px;
+    width: 42px;
+    height: 42px;
+    padding: 0;
+    overflow: visible;
+    border: 0;
+    border-radius: 50%;
+    outline: none;
+    background-clip: padding-box;
+    box-shadow: none;
     cursor: pointer;
-    transition: transform .25s var(--ease), border-color .25s ease;
+    transition: transform .2s var(--ease), box-shadow .2s ease;
+}
+
+.dot:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 4px;
 }
 
 .dot:hover {
-    transform: scale(1.035);
+    transform: scale(1.07);
 }
 
 .dot.active {
-    border-color: var(--text);
+    box-shadow: 0 0 0 3px var(--panel), 0 0 0 5px var(--accent);
 }
 
 .dot i {
     display: grid;
     place-items: center;
-    width: 28px;
-    height: 28px;
+    width: 22px;
+    height: 22px;
     border-radius: 50%;
-    background: rgba(0, 0, 0, .28);
+    background: transparent;
     color: #fff;
-    font-size: 18px;
+    font-size: 19px;
     opacity: 0;
-    transition: opacity .2s ease;
+    transition: opacity .18s ease;
 }
 
 .dot.active i {
@@ -1318,23 +1343,26 @@ footer {
     transform: rotate(180deg);
 }
 
+.faq-answer {
+    height: 0;
+    overflow: hidden;
+    opacity: 0;
+    transition: height .42s var(--ease), opacity .22s ease;
+}
+
+.faq details[open] .faq-answer {
+    opacity: 1;
+}
+
+.faq-answer-inner {
+    overflow: hidden;
+}
+
 .faq p {
     padding-bottom: 18px;
     color: var(--muted);
     font-size: 14px;
     line-height: 1.6;
-    animation: faq-in .4s var(--ease) both;
-}
-
-@keyframes faq-in {
-    from {
-        opacity: 0;
-        transform: translateY(-6px);
-    }
-    to {
-        opacity: 1;
-        transform: none;
-    }
 }
 
 @media (max-width: 800px) {
@@ -1377,8 +1405,418 @@ footer {
     background: var(--green);
 }
 
+.pin-hint[data-level="weak"] .pin-bars span {
+    background: var(--red);
+}
+
+.pin-hint[data-level="weak"] p {
+    color: var(--red);
+}
+
 .pin-hint p {
     color: var(--muted);
     font-size: 12px;
     line-height: 1.4;
 }
+
+.nav-link span {
+    transition: none;
+}
+
+@keyframes nav-link-up {
+    from { transform: translateY(0); }
+    to { transform: translateY(-100%); }
+}
+
+@media (hover: hover) and (pointer: fine) {
+    .nav-link:hover span,
+    .nav-link:focus-visible span {
+        animation: nav-link-up .56s var(--ease) both;
+    }
+
+    .theme-toggle:hover {
+        border-color: var(--border-strong);
+        background: var(--surface-soft);
+        transform: rotate(12deg) scale(1.06);
+    }
+
+    .btn:not(:disabled):hover,
+    .btn-ghost:not(:disabled):hover,
+    .password-toggle:hover,
+    .select-trigger:hover,
+    .select-option:hover,
+    .mini:hover,
+    .dot:hover {
+        transform: scale(1.035);
+    }
+
+    .btn:hover {
+        background: transparent;
+        color: var(--text);
+    }
+
+    .btn-ghost:hover {
+        border-color: var(--border-strong);
+        color: var(--text);
+    }
+
+    .link:hover {
+        transform: scale(1.035);
+        color: var(--text);
+    }
+
+    .password-toggle:hover {
+        background: var(--surface-soft);
+        color: var(--text);
+        transform: translateY(-50%) scale(1.035);
+    }
+
+    .select-trigger:hover,
+    .custom-select.open .select-trigger {
+        border-color: var(--accent);
+    }
+
+    .select-option:hover,
+    .select-option[aria-selected="true"] {
+        background: var(--surface-soft);
+    }
+
+    .mini:hover {
+        background: rgba(255, 255, 255, .32);
+    }
+}
+
+@media (hover: none), (pointer: coarse) {
+    .nav-link span::after {
+        display: none;
+        content: none;
+    }
+
+    .nav-link:hover span,
+    .nav-link:focus-visible span {
+        transform: none !important;
+        animation: none !important;
+    }
+
+    .theme-toggle:hover:not(:active) {
+        border-color: var(--border);
+        background: var(--surface);
+        transform: none;
+    }
+
+    .btn:hover {
+        background: var(--accent);
+        color: var(--accent-text);
+    }
+
+    .btn-ghost:hover {
+        border-color: var(--border);
+        color: var(--muted);
+    }
+
+    .btn:not(:disabled):hover:not(:active),
+    .btn-ghost:not(:disabled):hover:not(:active),
+    .password-toggle:hover:not(:active),
+    .select-trigger:hover:not(:active),
+    .select-option:hover:not(:active),
+    .mini:hover:not(:active),
+    .dot:hover:not(:active),
+    .link:hover:not(:active) {
+        transform: none;
+    }
+
+    .password-toggle:hover:not(:active) {
+        background: transparent;
+        color: var(--muted);
+    }
+
+    .select-trigger:hover {
+        border-color: var(--border);
+    }
+
+    .select-option:hover:not([aria-selected="true"]) {
+        background: transparent;
+    }
+
+    .mini:hover {
+        background: rgba(255, 255, 255, .18);
+    }
+
+    .link:hover:not(:active) {
+        color: var(--muted);
+    }
+}
+
+@media (max-width: 480px) {
+    body {
+        min-height: 100vh;
+        min-height: 100svh;
+    }
+
+    nav {
+        min-height: calc(58px + env(safe-area-inset-top));
+        gap: 10px;
+        padding: calc(10px + env(safe-area-inset-top)) calc(22px + env(safe-area-inset-right)) 10px calc(22px + env(safe-area-inset-left));
+    }
+
+    .logo {
+        flex: 0 0 auto;
+        font-size: 23px;
+    }
+
+    .nav-right {
+        flex: 0 1 auto;
+        min-width: 0;
+        justify-content: flex-end;
+        gap: 9px;
+        white-space: nowrap;
+    }
+
+    .nav-link {
+        display: flex;
+        flex: 0 0 auto;
+        align-items: center;
+        height: 30px;
+        font-size: 13px;
+        white-space: nowrap;
+    }
+
+    .theme-toggle {
+        flex: 0 0 32px;
+        width: 32px;
+        height: 32px;
+        font-size: 17px;
+    }
+
+    #lock-btn {
+        flex: 0 0 32px;
+        justify-content: center;
+        width: 32px;
+        min-width: 32px;
+        height: 32px;
+        padding: 0;
+        gap: 0;
+        border-radius: 50%;
+        font-size: 0;
+        white-space: nowrap;
+    }
+
+    #lock-btn i {
+        flex: 0 0 auto;
+        font-size: 16px;
+    }
+
+    main {
+        padding: calc(82px + env(safe-area-inset-top)) 18px calc(28px + env(safe-area-inset-bottom));
+    }
+
+    #vault .head {
+        align-items: flex-start;
+        gap: 16px;
+        margin-bottom: 22px;
+    }
+
+    #vault .head > div:first-child {
+        width: 100%;
+        min-width: 0;
+    }
+
+    #vault .head h1 {
+        font-size: 32px;
+    }
+
+    #vault .head .sub {
+        max-width: 100%;
+        font-size: 13px;
+        line-height: 1.45;
+        white-space: normal;
+    }
+
+    #vault .head-actions {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        width: 100%;
+        gap: 10px;
+    }
+
+    #vault .head-actions > button {
+        width: 100%;
+        min-width: 0;
+        min-height: 44px;
+        padding: 10px 8px;
+        gap: 6px;
+        font-size: 13px;
+        white-space: nowrap;
+    }
+
+    #cards.grid {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 14px;
+    }
+
+    .card {
+        height: 180px;
+        padding: 20px;
+        border-radius: 22px;
+    }
+
+    .num {
+        font-size: clamp(16px, 4.8vw, 19px);
+    }
+
+    .acts {
+        gap: 4px;
+    }
+
+    .mini {
+        min-height: 36px;
+        padding: 6px 8px;
+    }
+
+    .empty {
+        min-height: 156px;
+        padding: 34px 14px;
+        border-radius: 24px;
+        text-align: center;
+    }
+
+    .empty p {
+        font-size: 14px;
+        line-height: 1.4;
+    }
+
+    .lock {
+        padding: calc(72px + env(safe-area-inset-top)) 16px calc(22px + env(safe-area-inset-bottom));
+    }
+
+    .lock-box {
+        max-width: 420px;
+        padding: 24px 20px;
+        border-radius: 24px;
+    }
+
+    .lock-box h1 {
+        font-size: clamp(25px, 7vw, 28px);
+        line-height: 1.14;
+    }
+
+    .lock-box .sub {
+        margin-bottom: 18px;
+        font-size: 14px;
+        line-height: 1.45;
+    }
+
+    .lock-box .field {
+        margin-bottom: 16px;
+    }
+
+    .lock-box .field input {
+        min-height: 52px;
+        padding: 14px 48px 14px 14px;
+        font-size: 16px;
+    }
+
+    .lock-box .btn {
+        min-height: 46px;
+        padding: 11px 16px;
+    }
+
+    .lock-box .link {
+        margin-top: 14px;
+    }
+
+    .field input {
+        font-size: 16px;
+    }
+
+    .panel {
+        width: 100%;
+        max-width: 100%;
+        padding: calc(22px + env(safe-area-inset-top)) 18px calc(22px + env(safe-area-inset-bottom));
+        overscroll-behavior: contain;
+    }
+
+    .panel .row {
+        gap: 10px;
+    }
+
+    #notifications {
+        bottom: calc(16px + env(safe-area-inset-bottom));
+    }
+
+    footer {
+        padding: 16px 18px calc(16px + env(safe-area-inset-bottom));
+    }
+
+    .foot-in {
+        gap: 8px;
+    }
+}
+
+@media (max-width: 360px) {
+    nav {
+        gap: 8px;
+        padding-right: calc(20px + env(safe-area-inset-right));
+        padding-left: calc(20px + env(safe-area-inset-left));
+    }
+
+    .logo {
+        font-size: 22px;
+    }
+
+    .nav-right {
+        gap: 8px;
+    }
+
+    .nav-link {
+        font-size: 13px;
+    }
+
+    .theme-toggle,
+    #lock-btn {
+        flex-basis: 32px;
+        width: 32px;
+        min-width: 32px;
+        height: 32px;
+    }
+
+    main {
+        padding-right: 16px;
+        padding-left: 16px;
+    }
+
+    #vault .head-actions > button {
+        padding-right: 7px;
+        padding-left: 7px;
+        font-size: 12px;
+    }
+
+    #vault .head-actions > button i {
+        font-size: 14px;
+    }
+
+    .card {
+        padding: 18px;
+    }
+
+    .num {
+        font-size: 16px;
+    }
+
+    .panel .row {
+        flex-direction: column;
+        gap: 0;
+    }
+
+    .panel .row .field {
+        width: 100%;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .nav-link:hover span,
+    .nav-link:focus-visible span {
+        animation: none !important;
+    }
+}
+

@@ -118,3 +118,68 @@
         run();
     }
 })();
+
+(() => {
+    const items = document.querySelectorAll('.faq details');
+    const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+    items.forEach(details => {
+        const summary = details.querySelector('summary');
+        const answer = details.querySelector('.faq-answer');
+        if (!summary || !answer) return;
+
+        if (details.open) {
+            answer.style.height = 'auto';
+            answer.style.opacity = '1';
+        }
+
+        summary.addEventListener('click', event => {
+            event.preventDefault();
+            if (details.dataset.animating === 'true') return;
+
+            if (reducedMotion) {
+                details.open = !details.open;
+                answer.style.height = details.open ? 'auto' : '';
+                answer.style.opacity = details.open ? '1' : '';
+                return;
+            }
+
+            details.dataset.animating = 'true';
+
+            const opening = !details.open;
+            const finish = transitionEvent => {
+                if (transitionEvent.target !== answer || transitionEvent.propertyName !== 'height') return;
+                answer.removeEventListener('transitionend', finish);
+
+                if (opening) {
+                    answer.style.height = 'auto';
+                    answer.style.opacity = '1';
+                } else {
+                    details.open = false;
+                    answer.style.height = '';
+                    answer.style.opacity = '';
+                }
+
+                delete details.dataset.animating;
+            };
+
+            answer.addEventListener('transitionend', finish);
+
+            if (!opening) {
+                answer.style.height = `${answer.scrollHeight}px`;
+                answer.style.opacity = '0';
+                void answer.offsetHeight;
+                answer.style.height = '0px';
+                answer.style.opacity = '0';
+            } else {
+                details.open = true;
+                answer.style.height = '0px';
+                answer.style.opacity = '0';
+                requestAnimationFrame(() => {
+                    answer.style.height = `${answer.scrollHeight}px`;
+                    answer.style.opacity = '1';
+                });
+            }
+        });
+    });
+})();

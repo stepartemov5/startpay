@@ -139,12 +139,52 @@ function pinLevel(length) {
     return 0;
 }
 
+function isWeakPin(pin) {
+    if (pin.length < 6) return false;
+    if (/^(\d)\1+$/.test(pin)) return true;
+
+    const digits = [...pin].map(Number);
+    let run = 1;
+    let longestRun = 1;
+    let direction = 0;
+
+    for (let i = 1; i < digits.length; i++) {
+        const step = (digits[i] - digits[i - 1] + 10) % 10;
+
+        if (step === 1 || step === 9) {
+            run = step === direction ? run + 1 : 2;
+            direction = step;
+            longestRun = Math.max(longestRun, run);
+        } else {
+            run = 1;
+            direction = 0;
+        }
+    }
+
+    if (longestRun >= 7 || longestRun === digits.length) return true;
+
+    for (let size = 1; size <= Math.floor(pin.length / 2); size++) {
+        if (pin.length % size === 0 && pin === pin.slice(0, size).repeat(pin.length / size)) return true;
+    }
+
+    return false;
+}
+
 function updatePinHint(inputId, hintId) {
-    const length = $(inputId).value.length;
+    const pin = $(inputId).value;
+    const length = pin.length;
     const level = pinLevel(length);
+    const weak = isWeakPin(pin);
     const hint = $(hintId);
-    hint.dataset.level = String(level);
-    hint.querySelector('p').textContent = length === 0 ? PIN_HINTS[0] : length < 6 ? PIN_HINTS[1] : PIN_HINTS[level + 1];
+
+    hint.dataset.level = weak ? 'weak' : String(level);
+    hint.querySelector('p').textContent = length === 0
+        ? PIN_HINTS[0]
+        : length < 6
+            ? PIN_HINTS[1]
+            : weak
+                ? 'слабый PIN-код: такую комбинацию легче угадать.'
+                : PIN_HINTS[level + 1];
 }
 
 [['pw', 'pin-hint'], ['pin-new', 'pin-new-hint']].forEach(([inputId, hintId]) => {
