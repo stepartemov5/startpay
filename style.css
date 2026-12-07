@@ -1699,9 +1699,17 @@ footer {
         padding: 6px;
     }
 
-    .card-top-actions .mini span {
+    .card .mini span {
         display: none;
     }
+
+    .card .mini {
+        justify-content: center;
+        width: 36px;
+        min-width: 36px;
+        padding: 6px;
+    }
+
 
     .card-top-actions .mini i {
         font-size: 17px;
