@@ -85,7 +85,6 @@ function notifyUndo(card, previousCards) {
         st.cards = previousCards;
         if (await safeSave('не удалось вернуть карту')) {
             render();
-            notify('карта восстановлена', 'success');
         } else {
             st.cards = deletedCards;
             render();
@@ -500,32 +499,31 @@ function cardEl(c) {
         }
     });
 
-    let deleteArmed = false;
-    let deleteArmTimer = 0;
-    del.addEventListener('click', async () => {
-        if (!deleteArmed) {
-            deleteArmed = true;
-            del.querySelector('span').textContent = 'точно удалить?';
-            deleteArmTimer = setTimeout(() => {
-                deleteArmed = false;
-                del.querySelector('span').textContent = 'удалить';
-            }, 3000);
-            return;
-        }
+    del.addEventListener('click', () => {
+        document.querySelector('.confirm-delete-notification')?.remove();
 
-        clearTimeout(deleteArmTimer);
-        deleteArmed = false;
-        del.querySelector('span').textContent = 'удалить';
+        const confirmation = el('div', 'notification confirm-delete-notification');
+        const message = el('span', '', 'удалить карту?');
+        const actions = el('div', 'notification-actions');
+        const cancel = el('button', 'notification-action', 'отмена');
+        const confirm = el('button', 'notification-action delete-confirm-action', 'удалить');
+        actions.append(cancel, confirm);
+        confirmation.append(el('i', 'bx bx-error-circle'), message, actions);
+        $('notifications').appendChild(confirmation);
 
-        const previousCards = st.cards;
-        st.cards = st.cards.filter(x => x.id !== c.id);
-        if (await safeSave('не удалось удалить карту')) {
-            render();
-            notifyUndo(c, previousCards);
-        } else {
-            st.cards = previousCards;
-            render();
-        }
+        cancel.addEventListener('click', () => confirmation.remove());
+        confirm.addEventListener('click', async () => {
+            confirmation.remove();
+            const previousCards = st.cards;
+            st.cards = st.cards.filter(x => x.id !== c.id);
+            if (await safeSave('не удалось удалить карту')) {
+                render();
+                notifyUndo(c, previousCards);
+            } else {
+                st.cards = previousCards;
+                render();
+            }
+        });
     });
 
     card.append(top, num, foot);
