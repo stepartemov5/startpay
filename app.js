@@ -417,7 +417,7 @@ function cardEl(c) {
 
     const favorite = mini(c.favorite ? 'bx-star' : 'bx-star', c.favorite ? 'в избранном' : 'в избранное');
     favorite.classList.toggle('favorite-active', Boolean(c.favorite));
-    favorite.querySelector('i').className = 'bx ' + (c.favorite ? 'bxs-star' : 'bx-star');
+    favorite.querySelector('i').className = c.favorite ? 'bxf bx-star' : 'bx bx-star';
     favorite.addEventListener('click', async () => {
         const previous = Boolean(c.favorite);
         c.favorite = !previous;
