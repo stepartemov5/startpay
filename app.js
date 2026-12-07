@@ -583,7 +583,7 @@ function openPanel(card = null) {
     closePanel();
     st.editingCardId = card ? card.id : null;
     $('panel').querySelector('h2').textContent = card ? 'изменить карту' : 'новая карта';
-    $('save').querySelector('span').textContent = card ? 'сохранить изменения' : 'сохранить';
+    $('save').querySelector('span').textContent = 'сохранить';
     if (card) {
         $('f-alias').value = card.alias || '';
         $('f-number').value = fmt(card.number);
