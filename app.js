@@ -848,7 +848,10 @@ $('favorites-filter').addEventListener('click', () => {
 });
 $('pin-save').addEventListener('click', saveNewPin);
 $('pin-cancel').addEventListener('click', closePanel);
-$('add-btn').addEventListener('click', openPanel);
+$('add-btn').addEventListener('click', event => {
+    event.preventDefault();
+    openPanel();
+});
 $('save').addEventListener('click', addCard);
 $('cancel').addEventListener('click', closePanel);
 $('overlay').addEventListener('click', closePanel);
