@@ -1069,6 +1069,20 @@ main {
     transform-origin: left;
     animation: note-bar 3s linear forwards;
 }
+.undo-button {
+    flex: 0 0 auto;
+    padding: 3px 0;
+    border: 0;
+    background: transparent;
+    color: var(--notice-color);
+    font: inherit;
+    cursor: pointer;
+}
+
+.undo-notification {
+    max-width: calc(100vw - 32px);
+}
+
 .notification.out {
     opacity: 0;
     transform: translateY(14px);
