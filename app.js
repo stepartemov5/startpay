@@ -30,7 +30,7 @@ const PALETTE = [0, 1, 2, 3, 5, 6, 8, 11, 14, 15, 18, 20];
 const enc = new TextEncoder();
 const dec = new TextDecoder();
 const $ = id => document.getElementById(id);
-const st = { key: null, salt: null, it: ITER, cards: [], color: 0, idle: null, busy: false, credential: 'pin', favoritesOnly: false };
+const st = { key: null, salt: null, it: ITER, cards: [], color: 0, idle: null, busy: false, credential: 'pin', favoritesOnly: false, editingCardId: null };
 
 const toB64 = buf => {
     let s = '';
@@ -417,7 +417,7 @@ function cardEl(c) {
 
     const favorite = mini(c.favorite ? 'bx-star' : 'bx-star', c.favorite ? 'в избранном' : 'в избранное');
     favorite.classList.toggle('favorite-active', Boolean(c.favorite));
-    favorite.querySelector('i').classList.toggle('bxs-star', Boolean(c.favorite));
+    favorite.querySelector('i').className = 'bx ' + (c.favorite ? 'bxs-star' : 'bx-star');
     favorite.addEventListener('click', async () => {
         const previous = Boolean(c.favorite);
         c.favorite = !previous;
@@ -428,10 +428,13 @@ function cardEl(c) {
         }
     });
 
+    const edit = mini('bx-edit-alt', 'изменить');
+    edit.addEventListener('click', () => openPanel(c));
+
     const del = mini('bx-trash', 'удалить');
     const top = el('div', 'card-top');
     const topActions = el('div', 'card-top-actions');
-    topActions.append(favorite, del);
+    topActions.append(favorite, edit, del);
     top.append(alias, topActions);
 
     const num = el('div', 'num', mask(c.number));
@@ -576,8 +579,20 @@ document.addEventListener('pointerdown', event => {
     if (!$('currency-select').contains(event.target)) closeCurrencyMenu();
 });
 
-function openPanel() {
+function openPanel(card = null) {
     closePanel();
+    st.editingCardId = card ? card.id : null;
+    $('panel').querySelector('h2').textContent = card ? 'изменить карту' : 'новая карта';
+    $('save').querySelector('span').textContent = card ? 'сохранить изменения' : 'сохранить';
+    if (card) {
+        $('f-alias').value = card.alias || '';
+        $('f-number').value = fmt(card.number);
+        $('f-exp').value = card.exp;
+        $('f-cur').value = card.cur;
+        $('f-cur-label').textContent = card.cur;
+        document.querySelectorAll('.select-option').forEach(option => option.setAttribute('aria-selected', String(option.dataset.value === card.cur)));
+        pick(Number.isInteger(card.color) ? card.color : 0);
+    }
     $('overlay').classList.add('open');
     $('panel').classList.add('open');
     $('f-alias').focus();
@@ -607,6 +622,9 @@ function closePanel() {
     updatePinHint('pin-new', 'pin-new-hint');
     resetPasswordToggles();
     document.querySelectorAll('.field.invalid').forEach(f => f.classList.remove('invalid'));
+    st.editingCardId = null;
+    $('panel').querySelector('h2').textContent = 'новая карта';
+    $('save').querySelector('span').textContent = 'сохранить';
     $('f-cur').value = 'USD';
     $('f-cur-label').textContent = 'USD';
     document.querySelectorAll('.select-option').forEach(option => {
@@ -702,24 +720,35 @@ async function addCard() {
         bad = true;
     }
     if (bad) return;
-    const card = {
-        id: Date.now() + Math.random(),
+
+    const editing = st.editingCardId !== null;
+    const card = editing ? st.cards.find(x => x.id === st.editingCardId) : null;
+    if (editing && !card) {
+        notify('карта не найдена', 'error');
+        closePanel();
+        return;
+    }
+    const previous = card ? { ...card } : null;
+    const values = {
         alias: $('f-alias').value.trim() || 'карта',
         number,
         exp,
         cur: $('f-cur').value,
         color: st.color
     };
-    st.cards.push(card);
-    if (await safeSave('не удалось сохранить карту')) {
+    if (card) Object.assign(card, values);
+    else st.cards.push({ id: Date.now() + Math.random(), ...values, favorite: false });
+
+    if (await safeSave(editing ? 'не удалось изменить карту' : 'не удалось сохранить карту')) {
         render();
         closePanel();
-        notify('карта добавлена', 'success');
+        notify(editing ? 'данные карты изменены' : 'карта добавлена', 'success');
+    } else if (card && previous) {
+        Object.assign(card, previous);
     } else {
         st.cards.pop();
     }
 }
-
 async function saveNewPin() {
     if (st.busy) return;
     const current = $('pin-current').value;
