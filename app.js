@@ -30,7 +30,7 @@ const PALETTE = [0, 1, 2, 3, 5, 6, 8, 11, 14, 15, 18, 20];
 const enc = new TextEncoder();
 const dec = new TextDecoder();
 const $ = id => document.getElementById(id);
-const st = { key: null, salt: null, it: ITER, cards: [], color: 0, idle: null, busy: false, credential: 'pin' };
+const st = { key: null, salt: null, it: ITER, cards: [], color: 0, idle: null, busy: false, credential: 'pin', favoritesOnly: false };
 
 const toB64 = buf => {
     let s = '';
@@ -366,13 +366,21 @@ const fmt = n => n.replace(/\D/g, '').slice(0, 19).replace(/(.{4})(?=.)/g, '$1 '
 function render() {
     const list = $('cards');
     list.replaceChildren();
-    if (!st.cards.length) {
+    const visibleCards = st.favoritesOnly ? st.cards.filter(c => c.favorite) : st.cards;
+    const filter = $('favorites-filter');
+    filter.classList.toggle('active', st.favoritesOnly);
+    filter.setAttribute('aria-pressed', String(st.favoritesOnly));
+    filter.querySelector('span').textContent = st.favoritesOnly ? 'все карты' : 'избранное';
+    if (!visibleCards.length) {
         const box = el('div', 'empty');
-        box.append(el('i', 'bx bx-credit-card'), el('p', '', 'пока нет сохранённых карт'));
+        box.append(
+            el('i', 'bx ' + (st.favoritesOnly ? 'bx-star' : 'bx-credit-card')),
+            el('p', '', st.favoritesOnly ? 'в избранном пока нет карт' : 'пока нет сохранённых карт')
+        );
         list.appendChild(box);
         return;
     }
-    st.cards.forEach(c => list.appendChild(cardEl(c)));
+    visibleCards.forEach(c => list.appendChild(cardEl(c)));
 }
 
 function bindCardTilt(card) {
@@ -407,9 +415,24 @@ function cardEl(c) {
         safeSave();
     });
 
+    const favorite = mini(c.favorite ? 'bx-star' : 'bx-star', c.favorite ? 'в избранном' : 'в избранное');
+    favorite.classList.toggle('favorite-active', Boolean(c.favorite));
+    favorite.querySelector('i').classList.toggle('bxs-star', Boolean(c.favorite));
+    favorite.addEventListener('click', async () => {
+        const previous = Boolean(c.favorite);
+        c.favorite = !previous;
+        if (await safeSave('не удалось изменить избранное')) {
+            render();
+        } else {
+            c.favorite = previous;
+        }
+    });
+
     const del = mini('bx-trash', 'удалить');
     const top = el('div', 'card-top');
-    top.append(alias, del);
+    const topActions = el('div', 'card-top-actions');
+    topActions.append(favorite, del);
+    top.append(alias, topActions);
 
     const num = el('div', 'num', mask(c.number));
 
@@ -790,6 +813,10 @@ $('lock-submit').addEventListener('click', submit);
 }));
 $('lock-btn').addEventListener('click', lockNow);
 $('change-pin-btn').addEventListener('click', openPinPanel);
+$('favorites-filter').addEventListener('click', () => {
+    st.favoritesOnly = !st.favoritesOnly;
+    render();
+});
 $('pin-save').addEventListener('click', saveNewPin);
 $('pin-cancel').addEventListener('click', closePanel);
 $('add-btn').addEventListener('click', openPanel);
