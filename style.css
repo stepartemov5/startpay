@@ -112,6 +112,94 @@ h3,
 .field-error,
 .notification,
 .empty,
+.notification.confirm-notification {
+    width: min(440px, calc(100vw - 32px));
+    align-items: flex-start;
+    padding: 16px 16px 18px;
+    gap: 12px;
+    border-radius: 18px;
+    box-shadow: 0 12px 38px rgba(0, 0, 0, .14);
+}
+
+.confirm-content {
+    display: flex;
+    flex: 1;
+    min-width: 0;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 4px;
+    line-height: 1.45;
+}
+
+.confirm-message {
+    width: 100%;
+    font-weight: 700;
+}
+
+.confirm-countdown {
+    color: var(--muted);
+    font-size: 12px;
+    font-weight: 500;
+}
+
+.confirm-timer {
+    color: var(--accent);
+    font-size: 12px;
+    font-variant-numeric: tabular-nums;
+    font-weight: 700;
+}
+
+.confirm-actions {
+    display: flex;
+    align-self: center;
+    flex: 0 0 auto;
+    gap: 7px;
+}
+
+.confirm-actions button {
+    min-height: 34px;
+    padding: 7px 11px;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    background: var(--panel);
+    color: var(--text);
+    font: inherit;
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: background .16s ease, border-color .16s ease;
+}
+
+.confirm-actions .confirm-delete {
+    border-color: var(--red);
+    background: var(--red);
+    color: #fff;
+}
+
+.confirm-actions button:active {
+    opacity: .82;
+}
+
+.notification.confirm-notification .notification-bar {
+    background: var(--red);
+}
+
+@media (max-width: 480px) {
+    .notification.confirm-notification {
+        width: calc(100vw - 28px);
+        padding: 14px 13px 17px;
+        gap: 9px;
+    }
+
+    .confirm-actions {
+        gap: 5px;
+    }
+
+    .confirm-actions button {
+        padding: 7px 9px;
+    }
+}
+
 footer {
     -webkit-user-select: none;
     user-select: none;
