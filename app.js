@@ -465,17 +465,9 @@ function cardEl(c) {
         }
     });
 
-    let armed = 0;
     del.addEventListener('click', async () => {
-        if (!armed) {
-            del.querySelector('span').textContent = 'точно удалить?';
-            armed = setTimeout(() => {
-                armed = 0;
-                del.querySelector('span').textContent = 'удалить';
-            }, 3000);
-            return;
-        }
-        clearTimeout(armed);
+        if (!window.confirm(`удалить карту «${c.alias || 'карта'}»?`)) return;
+
         const previousCards = st.cards;
         st.cards = st.cards.filter(x => x.id !== c.id);
         if (await safeSave('не удалось удалить карту')) {
