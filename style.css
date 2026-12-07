@@ -745,7 +745,12 @@ main {
     background: var(--surface-soft);
 }
 
+.select-option i {
+    visibility: hidden;
+}
+
 .select-option[aria-selected="true"] i {
+    visibility: visible;
     color: var(--accent);
 }
 
