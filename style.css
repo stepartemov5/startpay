@@ -816,6 +816,20 @@ main {
     gap: 10px;
 }
 
+.card-top-actions {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.mini.favorite-active {
+    background: rgba(255, 255, 255, .3);
+}
+
+.mini.favorite-active i {
+    color: #ffe08a;
+}
+
 .alias {
     flex: 1;
     min-width: 0;
